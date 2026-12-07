@@ -26,4 +26,11 @@ urlpatterns = [
     path('editarOrden/<int:id>/', views.editar_orden, name='editar_orden'),
     path('actualizarOrden/', views.actualizar_orden, name='actualizar_orden'),
     path('eliminarOrden/<int:id>/', views.eliminar_orden, name='eliminar_orden'),
+
+    # Módulo de Facturación
+    path('facturas/', views.listar_facturas, name='listar_facturas'),
+    path('nuevaFactura/', views.nueva_factura, name='nueva_factura'),
+    path('guardarFactura/', views.guardar_factura, name='guardar_factura'),
+    path('verFactura/<int:id>/', views.ver_factura, name='ver_factura'),
+    path('eliminarFactura/<int:id>/', views.eliminar_factura, name='eliminar_factura'),
 ]

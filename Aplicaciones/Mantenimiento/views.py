@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db.models import ProtectedError
-from .models import Tecnico, Vehiculo, OrdenServicio
+from decimal import Decimal
+from .models import Tecnico, Vehiculo, OrdenServicio, Factura
 
 # ==================== INICIO ====================
 def inicio(request):
@@ -155,3 +156,43 @@ def eliminar_orden(request, id):
     orden.delete()
     messages.success(request, 'Orden de servicio eliminada exitosamente.')
     return redirect('/ordenes/')
+
+# ==================== FACTURACIÓN ====================
+def listar_facturas(request):
+    facturas = Factura.objects.select_related('orden', 'orden__vehiculo').all().order_by('-fecha_emision')
+    return render(request, 'facturas/facturas.html', {'facturas': facturas})
+
+def nueva_factura(request):
+    # Solo órdenes en estado FINALIZADO que aún no tienen factura emitida
+    ordenes_disponibles = OrdenServicio.objects.filter(estado='FINALIZADO', factura__isnull=True)
+    return render(request, 'facturas/nuevaFactura.html', {'ordenes': ordenes_disponibles})
+
+def guardar_factura(request):
+    if request.method == 'POST':
+        orden = get_object_or_404(OrdenServicio, id=request.POST['orden'])
+        subtotal = orden.costo_reparacion
+        iva = (subtotal * Decimal('0.15')).quantize(Decimal('0.01'))
+        total = subtotal + iva
+
+        Factura.objects.create(
+            numero_factura=request.POST['numero_factura'],
+            orden=orden,
+            cliente_nombre=request.POST['cliente_nombre'],
+            cliente_identificacion=request.POST['cliente_identificacion'],
+            subtotal=subtotal,
+            iva=iva,
+            total=total,
+            metodo_pago=request.POST['metodo_pago']
+        )
+        messages.success(request, 'Factura generada exitosamente.')
+    return redirect('/facturas/')
+
+def ver_factura(request, id):
+    factura = get_object_or_404(Factura.objects.select_related('orden', 'orden__vehiculo', 'orden__tecnico'), id=id)
+    return render(request, 'facturas/verFactura.html', {'factura': factura})
+
+def eliminar_factura(request, id):
+    factura = get_object_or_404(Factura, id=id)
+    factura.delete()
+    messages.success(request, 'Factura anulada/eliminada correctamente.')
+    return redirect('/facturas/')

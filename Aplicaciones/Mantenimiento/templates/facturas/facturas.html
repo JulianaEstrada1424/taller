@@ -1,0 +1,71 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Historial de Facturación</h5>
+    <a href="/nuevaFactura/" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-circle"></i> Emitir Nueva Factura
+    </a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>N° Factura</th>
+            <th>Fecha</th>
+            <th>Orden / Vehículo</th>
+            <th>Cliente</th>
+            <th>Cédula / RUC</th>
+            <th>Subtotal</th>
+            <th>IVA (15%)</th>
+            <th>Total</th>
+            <th>Pago</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in facturas %}
+          <tr>
+            <td><strong>{{ f.numero_factura }}</strong></td>
+            <td>{{ f.fecha_emision|date:"d/m/Y H:i" }}</td>
+            <td>{{ f.orden.numero_orden }} ({{ f.orden.vehiculo.placa }})</td>
+            <td>{{ f.cliente_nombre }}</td>
+            <td>{{ f.cliente_identificacion }}</td>
+            <td>${{ f.subtotal }}</td>
+            <td>${{ f.iva }}</td>
+            <td><span class="badge bg-success fs-6">${{ f.total }}</span></td>
+            <td>{{ f.metodo_pago }}</td>
+            <td>
+              <a href="/verFactura/{{ f.id }}/" class="btn btn-info btn-sm text-white" title="Ver / Imprimir"><i class="bi bi-printer"></i></a>
+              <button onclick="confirmarEliminar('/eliminarFactura/{{ f.id }}/')" class="btn btn-danger btn-sm" title="Anular"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted">No hay facturas emitidas todavía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function confirmarEliminar(url) {
+  Swal.fire({
+    title: '¿Anular factura?',
+    text: "La orden asociada quedará disponible para volver a facturarse.",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Sí, anular',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = url;
+    }
+  });
+}
+</script>
+{% endblock %}

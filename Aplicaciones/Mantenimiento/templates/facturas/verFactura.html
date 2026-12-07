@@ -1,0 +1,65 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm col-md-9 mx-auto" id="areaImpresion">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+      <div>
+        <h3 class="mb-1 text-primary"><i class="bi bi-ev-front-fill"></i> Taller EV - Flotas Eléctricas</h3>
+        <p class="mb-0 text-muted">Servicio Especializado en Movilidad Eléctrica</p>
+        <small class="text-muted">Pujilí - Cotopaxi, Ecuador | RUC: 0590000000001</small>
+      </div>
+      <div class="text-end">
+        <h5 class="mb-1">FACTURA</h5>
+        <p class="mb-1 text-danger fw-bold">N° {{ factura.numero_factura }}</p>
+        <small class="text-muted">Fecha: {{ factura.fecha_emision|date:"d/m/Y H:i" }}</small>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <h6 class="text-uppercase text-muted">Datos del Cliente</h6>
+        <p class="mb-1"><strong>Cliente:</strong> {{ factura.cliente_nombre }}</p>
+        <p class="mb-0"><strong>Cédula / RUC:</strong> {{ factura.cliente_identificacion }}</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <h6 class="text-uppercase text-muted">Datos del Servicio</h6>
+        <p class="mb-1"><strong>Orden:</strong> {{ factura.orden.numero_orden }}</p>
+        <p class="mb-1"><strong>Vehículo:</strong> {{ factura.orden.vehiculo.placa }} ({{ factura.orden.vehiculo.marca }} {{ factura.orden.vehiculo.modelo }})</p>
+        <p class="mb-0"><strong>Forma de Pago:</strong> {{ factura.metodo_pago }}</p>
+      </div>
+    </div>
+
+    <table class="table table-bordered mb-4">
+      <thead class="table-light">
+        <tr>
+          <th>Descripción del Servicio / Diagnóstico</th>
+          <th>Técnico Responsable</th>
+          <th class="text-end">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ factura.orden.diagnostico }}</td>
+          <td>{{ factura.orden.tecnico.apellido }} {{ factura.orden.tecnico.nombre }}</td>
+          <td class="text-end">${{ factura.subtotal }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+      <div class="col-md-5">
+        <table class="table table-sm">
+          <tr><th>Subtotal:</th><td class="text-end">${{ factura.subtotal }}</td></tr>
+          <tr><th>IVA (15%):</th><td class="text-end">${{ factura.iva }}</td></tr>
+          <tr class="table-success fs-5"><th>TOTAL:</th><td class="text-end fw-bold">${{ factura.total }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="mt-4 d-print-none d-flex justify-content-between">
+      <a href="/facturas/" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+      <button onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer"></i> Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

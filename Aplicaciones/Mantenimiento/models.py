@@ -33,3 +33,20 @@ class OrdenServicio(models.Model):
 
     def __str__(self):
         return f"Orden #{self.numero_orden} ({self.vehiculo.placa})"
+
+
+
+class Factura(models.Model):
+    id = models.AutoField(primary_key=True)
+    numero_factura = models.CharField(max_length=20, unique=True)
+    orden = models.OneToOneField(OrdenServicio, on_delete=models.PROTECT)
+    fecha_emision = models.DateTimeField(auto_now_add=True)
+    cliente_nombre = models.CharField(max_length=150)
+    cliente_identificacion = models.CharField(max_length=13)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    iva = models.DecimalField(max_digits=10, decimal_places=2)
+    total = models.DecimalField(max_digits=10, decimal_places=2)
+    metodo_pago = models.CharField(max_length=30)
+
+    def __str__(self):
+        return f"Factura #{self.numero_factura} - {self.cliente_nombre}"

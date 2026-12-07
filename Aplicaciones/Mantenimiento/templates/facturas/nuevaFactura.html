@@ -1,0 +1,71 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm col-md-8 mx-auto">
+  <div class="card-header"><h5 class="mb-0">Emitir Nueva Factura</h5></div>
+  <div class="card-body">
+    <form action="/guardarFactura/" method="POST">
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Número de Factura</label>
+          <input type="text" name="numero_factura" maxlength="20" class="form-control" placeholder="Ej. 001-001-0000001" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Orden de Servicio (Solo FINALIZADAS)</label>
+          <select name="orden" id="selectOrden" class="form-select" onchange="calcularTotales()" required>
+            <option value="" data-costo="0">-- Seleccione una orden --</option>
+            {% for o in ordenes %}
+              <option value="{{ o.id }}" data-costo="{{ o.costo_reparacion|stringformat:'f' }}">
+                {{ o.numero_orden }} - {{ o.vehiculo.placa }} (${{ o.costo_reparacion }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Nombre / Razón Social del Cliente</label>
+          <input type="text" name="cliente_nombre" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Cédula o RUC</label>
+          <input type="text" name="cliente_identificacion" maxlength="13" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Método de Pago</label>
+        <select name="metodo_pago" class="form-select" required>
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="TRANSFERENCIA">Transferencia Bancaria</option>
+          <option value="TARJETA">Tarjeta de Crédito / Débito</option>
+        </select>
+      </div>
+
+      <div class="alert alert-light border">
+        <div class="d-flex justify-content-between"><span>Subtotal:</span><strong id="lblSubtotal">$0.00</strong></div>
+        <div class="d-flex justify-content-between"><span>IVA (15%):</span><strong id="lblIva">$0.00</strong></div>
+        <hr class="my-2">
+        <div class="d-flex justify-content-between fs-5 text-success"><span>Total a Pagar:</span><strong id="lblTotal">$0.00</strong></div>
+      </div>
+
+      <button type="submit" class="btn btn-success">Generar Factura</button>
+      <a href="/facturas/" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+
+<script>
+function calcularTotales() {
+  const select = document.getElementById('selectOrden');
+  const costo = parseFloat(select.options[select.selectedIndex].getAttribute('data-costo')) || 0;
+  const iva = costo * 0.15;
+  const total = costo + iva;
+
+  document.getElementById('lblSubtotal').innerText = '$' + costo.toFixed(2);
+  document.getElementById('lblIva').innerText = '$' + iva.toFixed(2);
+  document.getElementById('lblTotal').innerText = '$' + total.toFixed(2);
+}
+</script>
+{% endblock %}
