@@ -10,10 +10,10 @@ def inicio(request):
 # ==================== TÉCNICOS ====================
 def listar_tecnicos(request):
     tecnicos = Tecnico.objects.all()
-    return render(request, 'tecnicos.html', {'tecnicos': tecnicos})
+    return render(request, 'tecnicos/tecnicos.html', {'tecnicos': tecnicos})
 
 def nuevo_tecnico(request):
-    return render(request, 'nuevoTecnico.html')
+    return render(request, 'tecnicos/nuevoTecnico.html')
 
 def guardar_tecnico(request):
     if request.method == 'POST':
@@ -34,7 +34,7 @@ def guardar_tecnico(request):
 
 def editar_tecnico(request, id):
     tecnico = get_object_or_404(Tecnico, id=id)
-    return render(request, 'editarTecnico.html', {'tecnico': tecnico})
+    return render(request, 'tecnicos/editarTecnico.html', {'tecnico': tecnico})
 
 def actualizar_tecnico(request):
     if request.method == 'POST':
@@ -60,10 +60,10 @@ def eliminar_tecnico(request, id):
 # ==================== VEHÍCULOS ====================
 def listar_vehiculos(request):
     vehiculos = Vehiculo.objects.all()
-    return render(request, 'vehiculos.html', {'vehiculos': vehiculos})
+    return render(request, 'vehiculos/vehiculos.html', {'vehiculos': vehiculos})
 
 def nuevo_vehiculo(request):
-    return render(request, 'nuevoVehiculo.html')
+    return render(request, 'vehiculos/nuevoVehiculo.html')
 
 def guardar_vehiculo(request):
     if request.method == 'POST':
@@ -82,7 +82,7 @@ def guardar_vehiculo(request):
 
 def editar_vehiculo(request, id):
     vehiculo = get_object_or_404(Vehiculo, id=id)
-    return render(request, 'editarVehiculo.html', {'vehiculo': vehiculo})
+    return render(request, 'vehiculos/editarVehiculo.html', {'vehiculo': vehiculo})
 
 def actualizar_vehiculo(request):
     if request.method == 'POST':
@@ -107,12 +107,12 @@ def eliminar_vehiculo(request, id):
 # ==================== ÓRDENES DE SERVICIO ====================
 def listar_ordenes(request):
     ordenes = OrdenServicio.objects.select_related('tecnico', 'vehiculo').all()
-    return render(request, 'ordenes.html', {'ordenes': ordenes})
+    return render(request, 'ordenes/ordenes.html', {'ordenes': ordenes})
 
 def nueva_orden(request):
     tecnicos = Tecnico.objects.all()
     vehiculos = Vehiculo.objects.all()
-    return render(request, 'nuevaOrden.html', {'tecnicos': tecnicos, 'vehiculos': vehiculos})
+    return render(request, 'ordenes/nuevaOrden.html', {'tecnicos': tecnicos, 'vehiculos': vehiculos})
 
 def guardar_orden(request):
     if request.method == 'POST':
@@ -131,7 +131,7 @@ def editar_orden(request, id):
     orden = get_object_or_404(OrdenServicio, id=id)
     tecnicos = Tecnico.objects.all()
     vehiculos = Vehiculo.objects.all()
-    return render(request, 'editarOrden.html', {
+    return render(request, 'ordenes/editarOrden.html', {
         'orden': orden,
         'tecnicos': tecnicos,
         'vehiculos': vehiculos

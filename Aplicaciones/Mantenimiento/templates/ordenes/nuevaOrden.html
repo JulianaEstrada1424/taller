@@ -1,0 +1,55 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm col-md-8 mx-auto">
+  <div class="card-header"><h5 class="mb-0">Registrar Orden de Servicio</h5></div>
+  <div class="card-body">
+    <form action="/guardarOrden/" method="POST">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Número de Orden</label>
+        <input type="text" name="numero_orden" maxlength="20" class="form-control" placeholder="Ej. ORD-001" required>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Vehículo</label>
+          <select name="vehiculo" class="form-select" required>
+            <option value="">-- Seleccione un vehículo --</option>
+            {% for v in vehiculos %}
+              <option value="{{ v.id }}">{{ v.placa }} - {{ v.marca }} {{ v.modelo }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Técnico Asignado</label>
+          <select name="tecnico" class="form-select" required>
+            <option value="">-- Seleccione un técnico --</option>
+            {% for t in tecnicos %}
+              <option value="{{ t.id }}">{{ t.apellido }} {{ t.nombre }} ({{ t.certificacion }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Diagnóstico</label>
+        <textarea name="diagnostico" rows="3" class="form-control" required></textarea>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Costo de Reparación ($)</label>
+          <input type="number" step="0.01" name="costo_reparacion" value="0.00" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Estado</label>
+          <select name="estado" class="form-select" required>
+            <option value="PENDIENTE" selected>PENDIENTE</option>
+            <option value="EN PROCESO">EN PROCESO</option>
+            <option value="FINALIZADO">FINALIZADO</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-success">Guardar</button>
+      <a href="/ordenes/" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

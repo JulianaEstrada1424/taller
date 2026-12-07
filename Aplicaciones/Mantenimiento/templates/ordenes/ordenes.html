@@ -1,0 +1,75 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Órdenes de Servicio</h5>
+    <a href="/nuevaOrden/" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-circle"></i> Nueva Orden
+    </a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>N° Orden</th>
+            <th>Fecha Ingreso</th>
+            <th>Vehículo</th>
+            <th>Técnico Asignado</th>
+            <th>Diagnóstico</th>
+            <th>Costo ($)</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in ordenes %}
+          <tr>
+            <td><strong>{{ o.numero_orden }}</strong></td>
+            <td>{{ o.fecha_ingreso|date:"d/m/Y H:i" }}</td>
+            <td>{{ o.vehiculo.placa }} - {{ o.vehiculo.marca }}</td>
+            <td>{{ o.tecnico.apellido }} {{ o.tecnico.nombre }}</td>
+            <td>{{ o.diagnostico }}</td>
+            <td>${{ o.costo_reparacion }}</td>
+            <td>
+              {% if o.estado == 'PENDIENTE' %}
+                <span class="badge bg-warning text-dark">PENDIENTE</span>
+              {% elif o.estado == 'EN PROCESO' %}
+                <span class="badge bg-info text-dark">EN PROCESO</span>
+              {% else %}
+                <span class="badge bg-success">FINALIZADO</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="/editarOrden/{{ o.id }}/" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+              <button onclick="confirmarEliminar('/eliminarOrden/{{ o.id }}/')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted">No hay órdenes de servicio registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function confirmarEliminar(url) {
+  Swal.fire({
+    title: '¿Estás seguro?',
+    text: "Se eliminará esta orden de servicio.",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = url;
+    }
+  });
+}
+</script>
+{% endblock %}
