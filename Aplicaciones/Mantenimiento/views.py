@@ -1,3 +1,157 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.db.models import ProtectedError
+from .models import Tecnico, Vehiculo, OrdenServicio
 
-# Create your views here.
+# ==================== INICIO ====================
+def inicio(request):
+    return redirect('/tecnicos/')
+
+# ==================== TÉCNICOS ====================
+def listar_tecnicos(request):
+    tecnicos = Tecnico.objects.all()
+    return render(request, 'tecnicos.html', {'tecnicos': tecnicos})
+
+def nuevo_tecnico(request):
+    return render(request, 'nuevoTecnico.html')
+
+def guardar_tecnico(request):
+    if request.method == 'POST':
+        cedula = request.POST['cedula']
+        apellido = request.POST['apellido']
+        nombre = request.POST['nombre']
+        certificacion = request.POST['certificacion']
+        telefono = request.POST['telefono']
+        Tecnico.objects.create(
+            cedula=cedula,
+            apellido=apellido,
+            nombre=nombre,
+            certificacion=certificacion,
+            telefono=telefono
+        )
+        messages.success(request, 'Técnico registrado exitosamente.')
+    return redirect('/tecnicos/')
+
+def editar_tecnico(request, id):
+    tecnico = get_object_or_404(Tecnico, id=id)
+    return render(request, 'editarTecnico.html', {'tecnico': tecnico})
+
+def actualizar_tecnico(request):
+    if request.method == 'POST':
+        tecnico = get_object_or_404(Tecnico, id=request.POST['id'])
+        tecnico.cedula = request.POST['cedula']
+        tecnico.apellido = request.POST['apellido']
+        tecnico.nombre = request.POST['nombre']
+        tecnico.certificacion = request.POST['certificacion']
+        tecnico.telefono = request.POST['telefono']
+        tecnico.save()
+        messages.success(request, 'Técnico actualizado correctamente.')
+    return redirect('/tecnicos/')
+
+def eliminar_tecnico(request, id):
+    tecnico = get_object_or_404(Tecnico, id=id)
+    try:
+        tecnico.delete()
+        messages.success(request, 'Técnico eliminado exitosamente.')
+    except ProtectedError:
+        messages.error(request, 'No se puede eliminar: este técnico tiene órdenes de servicio asignadas.')
+    return redirect('/tecnicos/')
+
+# ==================== VEHÍCULOS ====================
+def listar_vehiculos(request):
+    vehiculos = Vehiculo.objects.all()
+    return render(request, 'vehiculos.html', {'vehiculos': vehiculos})
+
+def nuevo_vehiculo(request):
+    return render(request, 'nuevoVehiculo.html')
+
+def guardar_vehiculo(request):
+    if request.method == 'POST':
+        placa = request.POST['placa']
+        marca = request.POST['marca']
+        modelo = request.POST['modelo']
+        capacidad_bateria_kwh = request.POST['capacidad_bateria_kwh']
+        Vehiculo.objects.create(
+            placa=placa,
+            marca=marca,
+            modelo=modelo,
+            capacidad_bateria_kwh=capacidad_bateria_kwh
+        )
+        messages.success(request, 'Vehículo registrado exitosamente.')
+    return redirect('/vehiculos/')
+
+def editar_vehiculo(request, id):
+    vehiculo = get_object_or_404(Vehiculo, id=id)
+    return render(request, 'editarVehiculo.html', {'vehiculo': vehiculo})
+
+def actualizar_vehiculo(request):
+    if request.method == 'POST':
+        vehiculo = get_object_or_404(Vehiculo, id=request.POST['id'])
+        vehiculo.placa = request.POST['placa']
+        vehiculo.marca = request.POST['marca']
+        vehiculo.modelo = request.POST['modelo']
+        vehiculo.capacidad_bateria_kwh = request.POST['capacidad_bateria_kwh']
+        vehiculo.save()
+        messages.success(request, 'Vehículo actualizado correctamente.')
+    return redirect('/vehiculos/')
+
+def eliminar_vehiculo(request, id):
+    vehiculo = get_object_or_404(Vehiculo, id=id)
+    try:
+        vehiculo.delete()
+        messages.success(request, 'Vehículo eliminado exitosamente.')
+    except ProtectedError:
+        messages.error(request, 'No se puede eliminar: este vehículo tiene órdenes de servicio registradas.')
+    return redirect('/vehiculos/')
+
+# ==================== ÓRDENES DE SERVICIO ====================
+def listar_ordenes(request):
+    ordenes = OrdenServicio.objects.select_related('tecnico', 'vehiculo').all()
+    return render(request, 'ordenes.html', {'ordenes': ordenes})
+
+def nueva_orden(request):
+    tecnicos = Tecnico.objects.all()
+    vehiculos = Vehiculo.objects.all()
+    return render(request, 'nuevaOrden.html', {'tecnicos': tecnicos, 'vehiculos': vehiculos})
+
+def guardar_orden(request):
+    if request.method == 'POST':
+        OrdenServicio.objects.create(
+            numero_orden=request.POST['numero_orden'],
+            tecnico_id=request.POST['tecnico'],
+            vehiculo_id=request.POST['vehiculo'],
+            diagnostico=request.POST['diagnostico'],
+            costo_reparacion=request.POST['costo_reparacion'],
+            estado=request.POST['estado']
+        )
+        messages.success(request, 'Orden de servicio registrada exitosamente.')
+    return redirect('/ordenes/')
+
+def editar_orden(request, id):
+    orden = get_object_or_404(OrdenServicio, id=id)
+    tecnicos = Tecnico.objects.all()
+    vehiculos = Vehiculo.objects.all()
+    return render(request, 'editarOrden.html', {
+        'orden': orden,
+        'tecnicos': tecnicos,
+        'vehiculos': vehiculos
+    })
+
+def actualizar_orden(request):
+    if request.method == 'POST':
+        orden = get_object_or_404(OrdenServicio, id=request.POST['id'])
+        orden.numero_orden = request.POST['numero_orden']
+        orden.tecnico_id = request.POST['tecnico']
+        orden.vehiculo_id = request.POST['vehiculo']
+        orden.diagnostico = request.POST['diagnostico']
+        orden.costo_reparacion = request.POST['costo_reparacion']
+        orden.estado = request.POST['estado']
+        orden.save()
+        messages.success(request, 'Orden de servicio actualizada correctamente.')
+    return redirect('/ordenes/')
+
+def eliminar_orden(request, id):
+    orden = get_object_or_404(OrdenServicio, id=id)
+    orden.delete()
+    messages.success(request, 'Orden de servicio eliminada exitosamente.')
+    return redirect('/ordenes/')

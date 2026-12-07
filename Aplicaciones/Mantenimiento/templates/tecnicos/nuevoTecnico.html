@@ -1,0 +1,35 @@
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm col-md-8 mx-auto">
+  <div class="card-header"><h5 class="mb-0">Registrar Nuevo Técnico</h5></div>
+  <div class="card-body">
+    <form action="/guardarTecnico/" method="POST">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Cédula</label>
+        <input type="text" name="cedula" maxlength="10" class="form-control" required>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Apellido</label>
+          <input type="text" name="apellido" class="form-control" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" name="nombre" class="form-control" required>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Certificación EV</label>
+        <input type="text" name="certificacion" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Teléfono</label>
+        <input type="text" name="telefono" maxlength="15" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-success">Guardar</button>
+      <a href="/tecnicos/" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
