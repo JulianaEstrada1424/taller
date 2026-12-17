@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, F
 from decimal import Decimal
-from .models import Tecnico, Vehiculo, OrdenServicio, Factura
 from django.http import JsonResponse
+from .models import Tecnico, Vehiculo, OrdenServicio, Factura
 
 # ==================== INICIO ====================
 def inicio(request):
@@ -110,6 +110,10 @@ def eliminar_vehiculo(request, id):
         messages.error(request, 'No se puede eliminar: este vehículo tiene órdenes de servicio registradas.')
     return redirect('/vehiculos/')
 
+def api_vehiculos(request):
+    vehiculos = list(Vehiculo.objects.values('id', 'placa', 'marca', 'modelo', 'capacidad_bateria_kwh'))
+    return JsonResponse({'data': vehiculos})
+
 # ==================== ÓRDENES DE SERVICIO ====================
 def listar_ordenes(request):
     ordenes = OrdenServicio.objects.select_related('tecnico', 'vehiculo').all()
@@ -162,13 +166,25 @@ def eliminar_orden(request, id):
     messages.success(request, 'Orden de servicio eliminada exitosamente.')
     return redirect('/ordenes/')
 
+def api_ordenes(request):
+    ordenes = list(OrdenServicio.objects.annotate(
+        vehiculo_placa=F('vehiculo__placa'),
+        vehiculo_marca=F('vehiculo__marca'),
+        tecnico_apellido=F('tecnico__apellido'),
+        tecnico_nombre=F('tecnico__nombre')
+    ).values(
+        'id', 'numero_orden', 'fecha_ingreso', 'vehiculo_placa',
+        'vehiculo_marca', 'tecnico_apellido', 'tecnico_nombre',
+        'diagnostico', 'costo_reparacion', 'estado'
+    ))
+    return JsonResponse({'data': ordenes})
+
 # ==================== FACTURACIÓN ====================
 def listar_facturas(request):
     facturas = Factura.objects.select_related('orden', 'orden__vehiculo').all().order_by('-fecha_emision')
     return render(request, 'facturas/facturas.html', {'facturas': facturas})
 
 def nueva_factura(request):
-    # Solo órdenes en estado FINALIZADO que aún no tienen factura emitida
     ordenes_disponibles = OrdenServicio.objects.filter(estado='FINALIZADO', factura__isnull=True)
     return render(request, 'facturas/nuevaFactura.html', {'ordenes': ordenes_disponibles})
 
@@ -202,82 +218,13 @@ def eliminar_factura(request, id):
     messages.success(request, 'Factura anulada/eliminada correctamente.')
     return redirect('/facturas/')
 
-
-{% extends 'plantilla_maestra.html' %}
-{% block body %}
-<div class="card shadow-sm">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <h5 class="mb-0">Gestión de Técnicos</h5>
-    <a href="/nuevoTecnico/" class="btn btn-primary btn-sm">
-      <i class="bi bi-plus-circle"></i> Nuevo Técnico
-    </a>
-  </div>
-  <div class="card-body">
-    <div class="table-responsive">
-      <table id="tabla-tecnicos" class="table table-striped table-hover align-middle w-100">
-        <thead class="table-dark">
-          <tr>
-            <th>ID</th>
-            <th>Cédula</th>
-            <th>Apellidos y Nombres</th>
-            <th>Certificación</th>
-            <th>Teléfono</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  new DataTable('#tabla-tecnicos', {
-    ajax: "{% url 'api_tecnicos' %}",
-    columns: [
-      { data: 'id' },
-      { data: 'cedula' },
-      {
-        data: null,
-        render: function (data, type, row) {
-          return `${row.apellido} ${row.nombre}`;
-        }
-      },
-      { data: 'certificacion' },
-      { data: 'telefono' },
-      {
-        data: 'id',
-        orderable: false,
-        render: function (id) {
-          return `
-            <a href="/editarTecnico/${id}/" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
-            <button onclick="confirmarEliminar('/eliminarTecnico/${id}/')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
-          `;
-        }
-      }
-    ],
-    language: {
-      url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
-    }
-  });
-});
-
-function confirmarEliminar(url) {
-  Swal.fire({
-    title: '¿Estás seguro?',
-    text: "Esta acción no se puede deshacer.",
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#d33',
-    cancelButtonColor: '#6c757d',
-    confirmButtonText: 'Sí, eliminar',
-    cancelButtonText: 'Cancelar'
-  }).then((result) => {
-    if (result.isConfirmed) {
-      window.location.href = url;
-    }
-  });
-}
-</script>
-{% endblock %}
+def api_facturas(request):
+    facturas = list(Factura.objects.annotate(
+        orden_numero=F('orden__numero_orden'),
+        vehiculo_placa=F('orden__vehiculo__placa')
+    ).values(
+        'id', 'numero_factura', 'fecha_emision', 'orden_numero',
+        'vehiculo_placa', 'cliente_nombre', 'cliente_identificacion',
+        'subtotal', 'iva', 'total', 'metodo_pago'
+    ))
+    return JsonResponse({'data': facturas})
