@@ -9,7 +9,7 @@
   </div>
   <div class="card-body">
     <div class="table-responsive">
-      <table class="table table-striped table-hover align-middle">
+      <table id="tabla-tecnicos" class="table table-striped table-hover align-middle w-100">
         <thead class="table-dark">
           <tr>
             <th>ID</th>
@@ -20,29 +20,44 @@
             <th>Acciones</th>
           </tr>
         </thead>
-        <tbody>
-          {% for t in tecnicos %}
-          <tr>
-            <td>{{ t.id }}</td>
-            <td>{{ t.cedula }}</td>
-            <td>{{ t.apellido }} {{ t.nombre }}</td>
-            <td>{{ t.certificacion }}</td>
-            <td>{{ t.telefono }}</td>
-            <td>
-              <a href="/editarTecnico/{{ t.id }}/" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
-              <button onclick="confirmarEliminar('/eliminarTecnico/{{ t.id }}/')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="6" class="text-center text-muted">No hay técnicos registrados.</td></tr>
-          {% endfor %}
-        </tbody>
+        <tbody></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+  new DataTable('#tabla-tecnicos', {
+    ajax: "{% url 'api_tecnicos' %}",
+    columns: [
+      { data: 'id' },
+      { data: 'cedula' },
+      {
+        data: null,
+        render: function (data, type, row) {
+          return `${row.apellido} ${row.nombre}`;
+        }
+      },
+      { data: 'certificacion' },
+      { data: 'telefono' },
+      {
+        data: 'id',
+        orderable: false,
+        render: function (id) {
+          return `
+            <a href="/editarTecnico/${id}/" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+            <button onclick="confirmarEliminar('/eliminarTecnico/${id}/')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+          `;
+        }
+      }
+    ],
+    language: {
+      url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
+    }
+  });
+});
+
 function confirmarEliminar(url) {
   Swal.fire({
     title: '¿Estás seguro?',

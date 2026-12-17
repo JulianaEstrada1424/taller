@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.db.models import ProtectedError
 from decimal import Decimal
 from .models import Tecnico, Vehiculo, OrdenServicio, Factura
+from django.http import JsonResponse
 
 # ==================== INICIO ====================
 def inicio(request):
@@ -57,6 +58,10 @@ def eliminar_tecnico(request, id):
     except ProtectedError:
         messages.error(request, 'No se puede eliminar: este técnico tiene órdenes de servicio asignadas.')
     return redirect('/tecnicos/')
+
+def api_tecnicos(request):
+    tecnicos = list(Tecnico.objects.values('id', 'cedula', 'apellido', 'nombre', 'certificacion', 'telefono'))
+    return JsonResponse({'data': tecnicos})
 
 # ==================== VEHÍCULOS ====================
 def listar_vehiculos(request):
@@ -196,3 +201,83 @@ def eliminar_factura(request, id):
     factura.delete()
     messages.success(request, 'Factura anulada/eliminada correctamente.')
     return redirect('/facturas/')
+
+
+{% extends 'plantilla_maestra.html' %}
+{% block body %}
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Gestión de Técnicos</h5>
+    <a href="/nuevoTecnico/" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-circle"></i> Nuevo Técnico
+    </a>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table id="tabla-tecnicos" class="table table-striped table-hover align-middle w-100">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Cédula</th>
+            <th>Apellidos y Nombres</th>
+            <th>Certificación</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  new DataTable('#tabla-tecnicos', {
+    ajax: "{% url 'api_tecnicos' %}",
+    columns: [
+      { data: 'id' },
+      { data: 'cedula' },
+      {
+        data: null,
+        render: function (data, type, row) {
+          return `${row.apellido} ${row.nombre}`;
+        }
+      },
+      { data: 'certificacion' },
+      { data: 'telefono' },
+      {
+        data: 'id',
+        orderable: false,
+        render: function (id) {
+          return `
+            <a href="/editarTecnico/${id}/" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></a>
+            <button onclick="confirmarEliminar('/eliminarTecnico/${id}/')" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+          `;
+        }
+      }
+    ],
+    language: {
+      url: 'https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-ES.json'
+    }
+  });
+});
+
+function confirmarEliminar(url) {
+  Swal.fire({
+    title: '¿Estás seguro?',
+    text: "Esta acción no se puede deshacer.",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = url;
+    }
+  });
+}
+</script>
+{% endblock %}

@@ -33,4 +33,8 @@ urlpatterns = [
     path('guardarFactura/', views.guardar_factura, name='guardar_factura'),
     path('verFactura/<int:id>/', views.ver_factura, name='ver_factura'),
     path('eliminarFactura/<int:id>/', views.eliminar_factura, name='eliminar_factura'),
+    path('api/tecnicos/', views.api_tecnicos, name='api_tecnicos'),
+    path('api/vehiculos/', views.api_vehiculos, name='api_vehiculos'),
+    path('api/ordenes/', views.api_ordenes, name='api_ordenes'),
+    path('api/facturas/', views.api_facturas, name='api_facturas'),
 ]
